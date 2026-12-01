@@ -69,6 +69,7 @@ import {
 } from '../utils/changeNavigation';
 import { isContentlessBinaryPatch, isImagePreviewCandidate, isOversizedReviewStubPatch } from '@reviewtrail/shared/diff-paths';
 import { OversizedFileNotice } from './OversizedFileNotice';
+import { ReviewRenderBoundary } from '@reviewtrail/ui/components/ReviewRenderBoundary';
 import { ToolbarHost, type ToolbarHostHandle } from './ToolbarHost';
 import type { DiffSelectionActions } from './SelectionChooser';
 import { FileHeader } from './FileHeader';
@@ -894,7 +895,13 @@ function stickyHeaderHeight(node: HTMLElement | undefined): number {
   return node?.shadowRoot?.querySelector('[data-diffs-header]')?.getBoundingClientRect().height || FILE_HEADER_HEIGHT;
 }
 
-export const AllFilesCodeView: React.FC<AllFilesCodeViewProps> = ({
+export const AllFilesCodeView: React.FC<AllFilesCodeViewProps> = (props) => (
+  <ReviewRenderBoundary name="diff" onRetry={() => props.onLineSelection(null)}>
+    <AllFilesCodeViewBody {...props} />
+  </ReviewRenderBoundary>
+);
+
+const AllFilesCodeViewBody: React.FC<AllFilesCodeViewProps> = ({
   files,
   diffStyle,
   diffOverflow,

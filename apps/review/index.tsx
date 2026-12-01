@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { ReviewRenderBoundary } from '@reviewtrail/ui/components/ReviewRenderBoundary';
 import App from '@reviewtrail/review-editor';
 import { setDiagramRemoteLoads } from '@reviewtrail/ui/utils/diagramRemoteLoadsPolicy';
 import { ReviewWorkerPoolProvider } from '@reviewtrail/review-editor/worker-pool';
@@ -20,8 +21,10 @@ root.render(
     {/* Worker-pool syntax highlighting — tokenization off the main thread
         (diffshub parity). Pierre's CodeView/FileDiff pick the pool up from
         context automatically. */}
-    <ReviewWorkerPoolProvider>
-      <App />
-    </ReviewWorkerPoolProvider>
+    <ReviewRenderBoundary name="review">
+      <ReviewWorkerPoolProvider>
+        <App />
+      </ReviewWorkerPoolProvider>
+    </ReviewRenderBoundary>
   </React.StrictMode>
 );

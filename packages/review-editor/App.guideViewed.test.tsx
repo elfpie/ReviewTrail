@@ -308,6 +308,25 @@ afterAll(() => {
 });
 
 describe.if(hasDom)("Guided Review: ticking a section marks its files viewed", () => {
+  test("an auto-opened guide can take input while the phone's file navigator is hidden", async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = (query) => {
+      const result = matchMedia.call(window, query);
+      Object.defineProperty(result, "matches", { configurable: true, value: query.includes("max-width: 639px") });
+      return result;
+    };
+    try {
+      await mount(false);
+      await openLiveGuide();
+      const button = tickButtons()[0]!;
+      expect(button.closest("[inert], [aria-hidden=true]")).toBeNull();
+      await tick(0);
+      expect(viewedWrites()).toEqual([{ path: "src/a.ts", viewed: true }]);
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   test("live guide job: a file is marked once every chapter showing it is ticked; un-ticking unmarks nothing", async () => {
     await mount(false);
     await openLiveGuide();

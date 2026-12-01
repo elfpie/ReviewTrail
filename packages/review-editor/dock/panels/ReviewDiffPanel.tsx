@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import type { IDockviewPanelProps } from 'dockview-react';
+import { ReviewRenderBoundary } from '@reviewtrail/ui/components/ReviewRenderBoundary';
 import { DiffViewer } from '../../components/DiffViewer';
 import { useReviewState } from '../ReviewStateContext';
 import { getReviewDiffPanelFilePath, type ReviewDiffPanelParams } from '../reviewPanelTypes';
@@ -13,6 +14,14 @@ import type { ChangedFileView } from '../../components/FileViewSwitch';
 import { usesPaneLayout } from '../../workspace/layoutEngine';
 import { paneFileView, type PaneFileViewParams } from '../../workspace/paneFileView';
 import { usePaneDiffStyle } from '../../workspace/paneContext';
+
+function RecoverableDiffViewer(props: React.ComponentProps<typeof DiffViewer>) {
+  return (
+    <ReviewRenderBoundary name="diff" onRetry={() => props.onLineSelection(null)}>
+      <DiffViewer {...props} />
+    </ReviewRenderBoundary>
+  );
+}
 
 /**
  * Thin adapter between dockview's panel API and the existing DiffViewer.
@@ -130,7 +139,7 @@ export const ReviewDiffBody: React.FC<{
   return (
     <div key={`${file.path}:${state.reviewBase ?? ''}:${state.activeDiffBase ?? ''}:${state.feedbackDiffContext?.snapshotId ?? ''}`} className="h-full flex flex-col">
       <div className="flex-1 min-h-0 relative">
-      <DiffViewer
+      <RecoverableDiffViewer
         headerAccessory={switchControl}
         bodyOverride={originalView ? (
           <OriginalFileView

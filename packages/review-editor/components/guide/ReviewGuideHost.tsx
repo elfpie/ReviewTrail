@@ -39,6 +39,7 @@ export const ReviewGuideHost: React.FC<{
   const getDiffRendererProps = useCallback(
     ({ focused }: GuideDiffRendererContext): InAppRendererProps => ({
       diffStyle: state.diffStyle,
+      compactTouchLayout: state.isCompactTouchLayout,
       diffOverflow: state.diffOverflow,
       diffIndicators: state.diffIndicators,
       lineDiffType: state.lineDiffType,

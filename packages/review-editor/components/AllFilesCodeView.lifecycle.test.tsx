@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import type { SelectedLineRange } from '@reviewtrail/ui/types';
 import type { DiffFile } from '../types';
 
+let failOnSelection = false;
 let codeViewMounts = 0;
 let codeViewUnmounts = 0;
 let scrollTargets: Array<Record<string, unknown>> = [];
@@ -58,6 +59,7 @@ mock.module('@pierre/diffs', () => ({
 mock.module('@pierre/diffs/react', () => ({
   CodeView: React.forwardRef(function MockCodeView(
     props: {
+      selectedLines?: unknown;
       initialItems?: Array<{ id: string }>;
       className?: string;
       containerRef?: React.Ref<HTMLDivElement>;
@@ -94,6 +96,7 @@ mock.module('@pierre/diffs/react', () => ({
         scrollTo: (target: Record<string, unknown>) => scrollTargets.push(target),
       }),
     }));
+    if (failOnSelection && props.selectedLines) throw new Error('Cannot draw selected line');
     return <div ref={props.containerRef} className={props.className} />;
   }),
   // AllFilesCodeView imports EditProvider alongside CodeView/useStableCallback.
@@ -360,6 +363,24 @@ describe('AllFilesCodeView compact-touch line selection', () => {
     const item = (lastCodeViewProps?.initialItems as Array<{ id: string; type: 'diff' }>)[0];
     return { options, item };
   }
+
+  test.skipIf(!hasDom)('a failed line highlight recovers when Try again clears the selection', async () => {
+    const selections: Array<SelectedLineRange | null> = [];
+    await mount(false, (range) => selections.push(range));
+    const { options, item } = getSelectionCallbacks();
+    failOnSelection = true;
+    try {
+      await act(async () => options.onGutterUtilityClick?.({ start: 3, end: 3, side: 'additions' }, { item }));
+      const retry = host!.querySelector<HTMLButtonElement>('[role="alert"] button');
+      expect(retry?.textContent).toBe('Try again');
+      await act(async () => retry!.click());
+      expect(selections.at(-1)).toBeNull();
+      expect(host!.querySelector('[role="alert"]')).toBeNull();
+      expect(codeViewMounts).toBe(2);
+    } finally {
+      failOnSelection = false;
+    }
+  });
 
   test.skipIf(!hasDom)('preserves a dragged range, then opens the composer from the gutter action', async () => {
     const observedSelections: Array<SelectedLineRange | null> = [];

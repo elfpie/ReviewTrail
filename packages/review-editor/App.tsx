@@ -616,7 +616,6 @@ const ReviewApp: React.FC = () => {
   const [isCompactNavigatorOpen, setIsCompactNavigatorOpen] = useState(false);
   const isNavigatorOpen = isCompactTouchLayout ? isCompactNavigatorOpen : isFileTreeOpen;
   useOneSidePanelWhenNarrow(isFileTreeOpen && !isCompactTouchLayout, reviewSidebar.isOpen && !isCompactTouchLayout, closeFileTree, closeReviewSidebar);
-  const isCompactTransientSurfaceOpen = isCompactTouchLayout && (isCompactNavigatorOpen || reviewSidebar.isOpen);
   const toggleNavigator = useCallback(() => {
     if (isCompactTouchLayout) {
       setIsCompactNavigatorOpen((isOpen) => {
@@ -1345,6 +1344,11 @@ const ReviewApp: React.FC = () => {
     (reviewMode === 'workspace' && !!workspaceDiffOptions?.length) ||
     !!gitContext?.diffOptions?.length ||
     !!gitContext?.worktrees?.length;
+
+  // An auto-opened guide hides the navigator, even if it was open on the phone.
+  // Only an overlay that is actually on screen can take input away from the review.
+  const showNavigator = !guideOpen && shouldShowFileTree && isNavigatorOpen;
+  const isCompactTransientSurfaceOpen = isCompactTouchLayout && (showNavigator || reviewSidebar.isOpen);
 
   // Merge local + SSE annotations, deduping draft-restored externals against
   // live SSE versions. Prefer the SSE version when both exist (same source,
@@ -6231,7 +6235,7 @@ const ReviewApp: React.FC = () => {
 
         {/* Main content */}
         <div className={`relative flex-1 flex overflow-hidden ${isResizing ? 'select-none' : ''}`}>
-          {!guideOpen && shouldShowFileTree && isNavigatorOpen && showCommitsPanel && (
+          {showNavigator && showCommitsPanel && (
             <ReviewNavigatorContainer
               isCompactTouchLayout={isCompactTouchLayout}
               onClose={() => setIsCompactNavigatorOpen(false)}
@@ -6254,7 +6258,7 @@ const ReviewApp: React.FC = () => {
               />
             </ReviewNavigatorContainer>
           )}
-          {!guideOpen && shouldShowFileTree && isNavigatorOpen && !showCommitsPanel && (
+          {showNavigator && !showCommitsPanel && (
             <ReviewNavigatorContainer
               isCompactTouchLayout={isCompactTouchLayout}
               onClose={() => setIsCompactNavigatorOpen(false)}
